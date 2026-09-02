@@ -64,6 +64,9 @@ export function RelationshipApp() {
   const [result, setResult] = useState(() => answerFor(examples[0]));
   const [importOpen, setImportOpen] = useState(false);
   const [url, setUrl] = useState("");
+  const [sessionText, setSessionText] = useState("");
+  const [shareRecap, setShareRecap] = useState(true);
+  const [recapReady, setRecapReady] = useState(false);
   const [imported, setImported] = useState(false);
   const [showDraft, setShowDraft] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -83,13 +86,15 @@ export function RelationshipApp() {
     event.preventDefault();
     const newContact: Contact = {
       id: "priya", name: "Priya Nair", initials: "PN", role: "Startup Programs", company: "Google for Startups", color: "#f4cf68",
-      tags: ["founders", "AI", "Singapore"], notes: ["Imported from LinkedIn. Add your first meeting context to make this relationship useful."], lastTouch: "Just now", relation: "LinkedIn import",
+      tags: ["founders", "AI", "Singapore"], notes: [sessionText.trim() || "Connected from LinkedIn. Add a session note when you have one."], lastTouch: "Just now", relation: "LinkedIn connection",
     };
     setContacts((current) => current.some((contact) => contact.id === newContact.id) ? current : [...current, newContact]);
     setSelectedId(newContact.id);
     setImportOpen(false);
     setImported(true);
     setUrl("");
+    setSessionText("");
+    setRecapReady(shareRecap);
     setTab("people");
     if (onboardingStep === 1) {
       setOnboardingStep(2);
@@ -146,11 +151,11 @@ export function RelationshipApp() {
       <header className="rm-topbar">
         <button className="rm-brand" onClick={() => setTab("map")} aria-label="Open relationship map"><span className="rm-brand-mark">P</span><span>PeterIndex</span></button>
         <nav aria-label="App navigation"><button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}>Network</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button></nav>
-        <button className="rm-guide-button" onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); }}>How it works</button><button className="rm-import-button" onClick={() => setImportOpen(true)}><b>+</b> Import profile</button>
+        <button className="rm-guide-button" onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); }}>How it works</button><button className="rm-import-button" onClick={() => setImportOpen(true)}><b>+</b> Connect person</button>
       </header>
 
       <section className="rm-hero">
-        <div><p className="rm-eyebrow">PRIVATE RELATIONSHIP INTELLIGENCE</p><h1>Map relationships.<br /><em>Find your path.</em></h1><p className="rm-subtitle">Turn the people you meet into context, warm paths, and your next best move.</p></div>
+        <div><p className="rm-eyebrow">RELATIONSHIP INTELLIGENCE</p><h1>Connect. Ask.<br /><em>Discover.</em></h1><p className="rm-subtitle">Capture sessions, talk to your relationship data, and find opportunities hidden in your network.</p></div>
         <div className="rm-hero-stat"><strong>{contacts.length - 1}</strong><span>people in your<br />relationship map</span><i>↗</i></div>
       </section>
 
@@ -171,6 +176,7 @@ export function RelationshipApp() {
         <aside className="rm-profile-panel">
           <div className="rm-profile-head"><span className="rm-avatar rm-avatar-large" style={{ background: selected.color }}>{selected.initials}</span><div><p className="rm-eyebrow">RELATIONSHIP PROFILE</p><h2>{selected.name}</h2><p>{selected.role} · {selected.company}</p></div></div>
           <div className="rm-tag-list">{selected.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+          {recapReady && selected.id === "priya" && <div className="rm-recap"><span>SHARED RECAP</span><b>Ready for Priya to confirm</b><button>Preview</button></div>}
           <div className="rm-timeline"><div className="rm-timeline-title"><h3>Context timeline</h3><button onClick={() => setNoteOpen(true)}>+ Add note</button></div>{selected.notes.map((note, index) => <div className="rm-note" key={note}><i /><div><span>{index === 0 ? selected.lastTouch : "Earlier"}</span><p>{note}</p></div></div>)}</div>
           <div className="rm-connection"><span>Relationship</span><b>{selected.relation}</b></div>
         </aside>
@@ -178,7 +184,7 @@ export function RelationshipApp() {
 
       <section className="rm-intelligence">
         <div className="rm-ai-card">
-          <div className="rm-ai-title"><span>✦</span><div><p className="rm-eyebrow">ASK YOUR NETWORK</p><h2>Find what’s already here</h2></div></div>
+          <div className="rm-ai-title"><span>✦</span><div><p className="rm-eyebrow">TALK TO YOUR DATA</p><h2>Ask what you need</h2></div></div>
           <form onSubmit={ask}><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Ask your network" /><button type="submit">Ask →</button></form>
           <div className="rm-example-list">{examples.map((example) => <button key={example} onClick={() => { setQuery(example); setResult(answerFor(example)); }}><span>↗</span>{example}</button>)}</div>
           <div className="rm-answer"><p className="rm-answer-label">ANSWER</p><h3>{result.title}</h3><p>{result.text}</p><small>↳ {result.evidence}</small></div>
@@ -186,9 +192,9 @@ export function RelationshipApp() {
         <div className="rm-opportunity-card"><div className="rm-card-label"><span>OPPORTUNITY FOUND</span><b>High signal</b></div><p className="rm-eyebrow">WARM INTRODUCTION</p><h2>Mei <i>→</i> Daniel</h2><div className="rm-mini-people"><span style={{ background: "#f58e7d" }}>ML</span><i>+</i><span style={{ background: "#a6d7c8" }}>DK</span></div><p>Mei advises Daniel at Stellr. You both care about AI agents for B2B workflows.</p><div className="rm-evidence"><b>Why this works</b><span>Shared B2B SaaS interest</span><span>Mei offered founder intros</span></div><button className="rm-draft-button" onClick={() => setShowDraft(true)}>Draft an intro <b>→</b></button></div>
       </section>
 
-      {onboardingOpen && <div className="rm-onboarding-backdrop" role="presentation"><section className="rm-onboarding" aria-label="PeterIndex setup"><button className="rm-onboarding-close" onClick={() => setOnboardingOpen(false)}>Skip for now</button><div className="rm-onboarding-progress"><span className={onboardingStep >= 1 ? "done" : "active"}>1</span><i /><span className={onboardingStep >= 2 ? "done" : ""}>2</span><i /><span className={onboardingStep >= 3 ? "done" : ""}>3</span></div>{onboardingStep === 0 && <><p className="rm-eyebrow">WELCOME TO PETERINDEX</p><h2>Pete lost his job.<br /><em>Not his people.</em></h2><p>In three quick moves, turn a familiar face into Pete&apos;s first warm path back.</p><div className="rm-onboarding-list"><span><b>1</b> Import a person</span><span><b>2</b> Add relationship context</span><span><b>3</b> Find an opportunity</span></div><button className="rm-onboarding-primary" onClick={() => { setOnboardingStep(1); setOnboardingOpen(false); setImportOpen(true); }}>Start with a LinkedIn profile <b>→</b></button></>}{onboardingStep === 2 && <><p className="rm-eyebrow">STEP 2 OF 3</p><h2>Give Priya<br /><em>some context.</em></h2><p>A profile tells Pete who someone is. Add why they met, what they need, or what he promised.</p><button className="rm-onboarding-primary" onClick={() => { setOnboardingOpen(false); setNoteOpen(true); }}>Add relationship note <b>→</b></button></>}{onboardingStep === 3 && <><p className="rm-eyebrow">STEP 3 OF 3</p><h2>Now find Pete&apos;s<br /><em>first path.</em></h2><p>PeterIndex connects people through evidence, not guesses. Start with a useful question.</p><button className="rm-onboarding-primary" onClick={() => { setQuery(examples[0]); setResult(answerFor(examples[0])); setSelectedId("mei"); setTab("map"); setOnboardingOpen(false); }}>Show warm opportunity <b>→</b></button></>}</section></div>}
+      {onboardingOpen && <div className="rm-onboarding-backdrop" role="presentation"><section className="rm-onboarding" aria-label="PeterIndex setup"><button className="rm-onboarding-close" onClick={() => setOnboardingOpen(false)}>Skip</button><p className="rm-eyebrow">{onboardingStep === 0 ? "GET STARTED" : onboardingStep === 2 ? "02 / CAPTURE" : "03 / DISCOVER"}</p>{onboardingStep === 0 && <><h2>Three things.<br /><em>One useful network.</em></h2><div className="rm-onboarding-list"><span><b>1</b> Connect and capture</span><span><b>2</b> Talk to your data</span><span><b>3</b> Find opportunities</span></div><button className="rm-onboarding-primary" onClick={() => { setOnboardingStep(1); setOnboardingOpen(false); setImportOpen(true); }}>Connect first person <b>→</b></button></>}{onboardingStep === 2 && <><h2>Save what<br /><em>mattered.</em></h2><p>Capture session details, useful context, and a shared recap they can confirm.</p><button className="rm-onboarding-primary" onClick={() => { setOnboardingOpen(false); setNoteOpen(true); }}>Capture session <b>→</b></button></>}{onboardingStep === 3 && <><h2>Now ask.<br /><em>Then uncover.</em></h2><p>Talk to your relationship data. PeterIndex shows the people and context behind each opportunity.</p><button className="rm-onboarding-primary" onClick={() => { setQuery(examples[0]); setResult(answerFor(examples[0])); setSelectedId("mei"); setTab("map"); setOnboardingOpen(false); }}>Show opportunity <b>→</b></button></>}</section></div>}
       {noteOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={saveNote}><button type="button" className="rm-close" onClick={() => setNoteOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CAPTURE CONTEXT</p><h2>What mattered?</h2><p>Add meeting context, a promise, or a follow-up while it is fresh.</p><label>Relationship note<textarea required value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="Met at... They are looking for... I promised to..." /></label><button type="submit" className="rm-modal-submit">Save context →</button></form></div>}
-      {importOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={importProfile}><button type="button" className="rm-close" onClick={() => setImportOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">FAST CAPTURE</p><h2>Bring in a LinkedIn profile</h2><p>Paste a profile URL. This demo imports a realistic contact, then lets you add your meeting context.</p><label>LinkedIn profile URL<input required value={url} onChange={(event) => setUrl(event.target.value)} placeholder="linkedin.com/in/name" type="url" /></label><button type="submit" className="rm-modal-submit">Import profile →</button><small>Demo import only. No LinkedIn data is accessed.</small></form></div>}
+      {importOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={importProfile}><button type="button" className="rm-close" onClick={() => setImportOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CONNECT + CAPTURE</p><h2>Connect a person</h2><p>Start from LinkedIn. Save the useful part of the conversation, not just a contact.</p><label>LinkedIn profile URL<input required value={url} onChange={(event) => setUrl(event.target.value)} placeholder="linkedin.com/in/name" type="url" /></label><label>Session context<textarea value={sessionText} onChange={(event) => setSessionText(event.target.value)} placeholder="Met at... They care about... I can help with..." /></label><label className="rm-share-toggle"><input checked={shareRecap} onChange={(event) => setShareRecap(event.target.checked)} type="checkbox" /> Prepare a shared recap for them to confirm</label><button type="submit" className="rm-modal-submit">Connect and save →</button><small>Demo import only. No LinkedIn data is accessed.</small></form></div>}
       {showDraft && <div className="rm-modal-backdrop" role="presentation"><div className="rm-modal rm-draft"><button className="rm-close" onClick={() => setShowDraft(false)} aria-label="Close">×</button><p className="rm-eyebrow">DRAFT INTRODUCTION</p><h2>A simple warm ask</h2><textarea readOnly value={"Hi Mei — great catching up at SFF. I saw that Daniel is building Stellr in the B2B workflow space. I’m exploring AI agents for operators and would love to learn from his journey. Would you be comfortable connecting us?"} /><button className="rm-modal-submit" onClick={() => { setShowDraft(false); alert("Draft copied to your next move list."); }}>Save to next moves →</button></div></div>}
     </main>
   );
