@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import "./relationship-app.css";
 import "./onboarding.css";
 
@@ -67,6 +67,9 @@ export function RelationshipApp() {
   const [sessionText, setSessionText] = useState("");
   const [shareRecap, setShareRecap] = useState(true);
   const [recapReady, setRecapReady] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+  const [scanPreview, setScanPreview] = useState("");
   const [imported, setImported] = useState(false);
   const [showDraft, setShowDraft] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -74,8 +77,51 @@ export function RelationshipApp() {
   const [onboardingOpen, setOnboardingOpen] = useState(true);
   const [onboardingStep, setOnboardingStep] = useState<0 | 1 | 2 | 3>(0);
   const [tab, setTab] = useState<"map" | "people">("map");
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const selected = useMemo(() => contacts.find((contact) => contact.id === selectedId) ?? contacts[1], [contacts, selectedId]);
+
+  useEffect(() => {
+    if (!cameraOpen) return;
+    let cancelled = false;
+
+    async function startCamera() {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error("Camera is not available in this browser.");
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) videoRef.current.srcObject = stream;
+      } catch (error) {
+        setCameraError(error instanceof Error ? error.message : "Camera permission was not granted.");
+      }
+    }
+
+    startCamera();
+    return () => {
+      cancelled = true;
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    };
+  }, [cameraOpen]);
+
+  function captureScan() {
+    const video = videoRef.current;
+    if (!video?.videoWidth || !video.videoHeight) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    setScanPreview(canvas.toDataURL("image/jpeg", 0.82));
+    setCameraOpen(false);
+    setCameraError("");
+  }
 
   function ask(event?: FormEvent) {
     event?.preventDefault();
@@ -194,7 +240,8 @@ export function RelationshipApp() {
 
       {onboardingOpen && <div className="rm-onboarding-backdrop" role="presentation"><section className="rm-onboarding" aria-label="PeterIndex setup"><button className="rm-onboarding-close" onClick={() => setOnboardingOpen(false)}>Skip</button><p className="rm-eyebrow">{onboardingStep === 0 ? "GET STARTED" : onboardingStep === 2 ? "02 / CAPTURE" : "03 / DISCOVER"}</p>{onboardingStep === 0 && <><h2>Three things.<br /><em>One useful network.</em></h2><div className="rm-onboarding-list"><span><b>1</b> Connect and capture</span><span><b>2</b> Talk to your data</span><span><b>3</b> Find opportunities</span></div><button className="rm-onboarding-primary" onClick={() => { setOnboardingStep(1); setOnboardingOpen(false); setImportOpen(true); }}>Connect first person <b>→</b></button></>}{onboardingStep === 2 && <><h2>Save what<br /><em>mattered.</em></h2><p>Capture session details, useful context, and a shared recap they can confirm.</p><button className="rm-onboarding-primary" onClick={() => { setOnboardingOpen(false); setNoteOpen(true); }}>Capture session <b>→</b></button></>}{onboardingStep === 3 && <><h2>Now ask.<br /><em>Then uncover.</em></h2><p>Talk to your relationship data. PeterIndex shows the people and context behind each opportunity.</p><button className="rm-onboarding-primary" onClick={() => { setQuery(examples[0]); setResult(answerFor(examples[0])); setSelectedId("mei"); setTab("map"); setOnboardingOpen(false); }}>Show opportunity <b>→</b></button></>}</section></div>}
       {noteOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={saveNote}><button type="button" className="rm-close" onClick={() => setNoteOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CAPTURE CONTEXT</p><h2>What mattered?</h2><p>Add meeting context, a promise, or a follow-up while it is fresh.</p><label>Relationship note<textarea required value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="Met at... They are looking for... I promised to..." /></label><button type="submit" className="rm-modal-submit">Save context →</button></form></div>}
-      {importOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={importProfile}><button type="button" className="rm-close" onClick={() => setImportOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CONNECT + CAPTURE</p><h2>Connect a person</h2><p>Start from LinkedIn. Save the useful part of the conversation, not just a contact.</p><label>LinkedIn profile URL<input required value={url} onChange={(event) => setUrl(event.target.value)} placeholder="linkedin.com/in/name" type="url" /></label><label>Session context<textarea value={sessionText} onChange={(event) => setSessionText(event.target.value)} placeholder="Met at... They care about... I can help with..." /></label><label className="rm-share-toggle"><input checked={shareRecap} onChange={(event) => setShareRecap(event.target.checked)} type="checkbox" /> Prepare a shared recap for them to confirm</label><button type="submit" className="rm-modal-submit">Connect and save →</button><small>Demo import only. No LinkedIn data is accessed.</small></form></div>}
+      {cameraOpen && <div className="rm-modal-backdrop rm-camera-backdrop" role="presentation"><section className="rm-camera-modal" aria-label="Scan contact information"><button className="rm-close" onClick={() => { setCameraOpen(false); setCameraError(""); }} aria-label="Close">×</button><p className="rm-eyebrow">SCAN CONTACT</p><h2>Point at their card<br />or profile.</h2><div className="rm-camera-view">{cameraError ? <p>{cameraError}</p> : <video ref={videoRef} autoPlay muted playsInline />}<span className="rm-camera-frame" /></div><p className="rm-camera-note">Camera stays on your device. PeterIndex turns the scan into a demo contact card.</p><button className="rm-modal-submit" type="button" disabled={Boolean(cameraError)} onClick={captureScan}>Capture scan →</button></section></div>}
+      {importOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={importProfile}><button type="button" className="rm-close" onClick={() => setImportOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CONNECT + CAPTURE</p><h2>Connect a person</h2><p>Scan their card, then save the useful part of the conversation.</p>{scanPreview ? <div className="rm-scan-result"><img src={scanPreview} alt="Captured contact card" /><div><span>SCAN COMPLETE</span><b>Priya Nair</b><p>Startup Programs · Google for Startups</p><button type="button" onClick={() => { setCameraError(""); setCameraOpen(true); }}>Retake</button></div></div> : <button className="rm-camera-trigger" type="button" onClick={() => { setCameraError(""); setCameraOpen(true); }}><span>⌁</span> Scan with camera</button>}<label>LinkedIn profile URL <small>optional after scan</small><input required={!scanPreview} value={url} onChange={(event) => setUrl(event.target.value)} placeholder="linkedin.com/in/name" type="url" /></label><label>Session context<textarea value={sessionText} onChange={(event) => setSessionText(event.target.value)} placeholder="Met at... They care about... I can help with..." /></label><label className="rm-share-toggle"><input checked={shareRecap} onChange={(event) => setShareRecap(event.target.checked)} type="checkbox" /> Prepare a shared recap for them to confirm</label><button type="submit" className="rm-modal-submit">Save connection →</button><small>Camera capture is local. Contact extraction is a hackathon demo.</small></form></div>}
       {showDraft && <div className="rm-modal-backdrop" role="presentation"><div className="rm-modal rm-draft"><button className="rm-close" onClick={() => setShowDraft(false)} aria-label="Close">×</button><p className="rm-eyebrow">DRAFT INTRODUCTION</p><h2>A simple warm ask</h2><textarea readOnly value={"Hi Mei — great catching up at SFF. I saw that Daniel is building Stellr in the B2B workflow space. I’m exploring AI agents for operators and would love to learn from his journey. Would you be comfortable connecting us?"} /><button className="rm-modal-submit" onClick={() => { setShowDraft(false); alert("Draft copied to your next move list."); }}>Save to next moves →</button></div></div>}
     </main>
   );
