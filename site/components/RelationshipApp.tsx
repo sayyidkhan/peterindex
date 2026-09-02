@@ -208,7 +208,7 @@ export function RelationshipApp() {
         <div className="rm-hero-stat"><strong>{contacts.length - 1}</strong><span>people in your<br />relationship map</span><i>↗</i></div>
       </section>
 
-      <section className="rm-workspace">
+      <section className={`rm-workspace rm-workspace-${tab}`}>
         <div className="rm-main-panel">
           <div className="rm-panel-heading"><div><p className="rm-eyebrow">{tab === "opportunities" ? "WARM PATHS" : tab === "organise" ? "ROOM BEACON" : tab === "connect" ? "CONNECT + CAPTURE" : "PEOPLE DIRECTORY"}</p><h2>{tab === "opportunities" ? "Opportunities, mapped" : tab === "organise" ? "Make a room useful" : tab === "connect" ? "Add someone useful" : "People, with context"}</h2></div><span className="rm-private">● Private to Pete</span></div>
           {tab === "organise" ? <div className="rm-organise-panel"><div className="rm-beacon-copy"><span className="rm-beacon-signal">●</span><h3>Send a temporary<br /><em>room signal.</em></h3><p>People in this room can opt in, see who is around, and turn a quick hello into a useful connection.</p><label>Room name<input value={room} onChange={(event) => setRoom(event.target.value)} /></label><button onClick={() => setBeaconJoined(true)}>{beaconJoined ? "You are visible in this room" : "Join room beacon"} <b>→</b></button><small>No profiles. No swiping. Just this room.</small></div><div className="rm-room-list"><div className="rm-room-head"><span>{beaconJoined ? "LIVE ROOM" : "ROOM PREVIEW"}</span><b>{roomPeople.length} people nearby</b></div>{roomPeople.map((person) => <div className="rm-room-person" key={person.id}><span className="rm-avatar" style={{ background: person.color }}>{person.initials}</span><div><b>{person.name}</b><small>{person.role} · {person.company}</small></div><button onClick={() => connectRoomPerson(person)} disabled={roomConnections.includes(person.id)}>{roomConnections.includes(person.id) ? "Added" : "Connect"}</button></div>)}</div></div> : tab === "connect" ? <div className="rm-connect-panel"><div className="rm-connect-copy"><h3>Capture who they are<br /><em>while it is fresh.</em></h3><p>Scan a contact card or save a LinkedIn profile, then add the session context that matters.</p><button onClick={() => setImportOpen(true)}>Add a person <b>+</b></button></div><div className="rm-connect-steps"><span><b>01</b> Scan or add profile</span><span><b>02</b> Save session context</span><span><b>03</b> Find warm paths later</span></div></div> : tab === "opportunities" ? (
@@ -222,16 +222,16 @@ export function RelationshipApp() {
           ) : <div className="rm-directory">{contacts.filter((contact) => contact.id !== "you").map((contact) => <button className={`rm-person-row ${selectedId === contact.id ? "selected" : ""}`} key={contact.id} onClick={() => setSelectedId(contact.id)}><span className="rm-avatar" style={{ background: contact.color }}>{contact.initials}</span><span><b>{contact.name}</b><small>{contact.role} · {contact.company}</small></span><em>{contact.lastTouch}</em></button>)}</div>}
         </div>
 
-        <aside className="rm-profile-panel">
+        {tab !== "connect" && tab !== "organise" && <aside className="rm-profile-panel">
           <div className="rm-profile-head"><span className="rm-avatar rm-avatar-large" style={{ background: selected.color }}>{selected.initials}</span><div><p className="rm-eyebrow">RELATIONSHIP PROFILE</p><h2>{selected.name}</h2><p>{selected.role} · {selected.company}</p></div></div>
           <div className="rm-tag-list">{selected.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
           {recapReady && selected.id === "priya" && <div className="rm-recap"><span>SHARED RECAP</span><b>Ready for Priya to confirm</b><button>Preview</button></div>}
           <div className="rm-timeline"><div className="rm-timeline-title"><h3>Context timeline</h3><button onClick={() => setNoteOpen(true)}>+ Add note</button></div>{selected.notes.map((note, index) => <div className="rm-note" key={note}><i /><div><span>{index === 0 ? selected.lastTouch : "Earlier"}</span><p>{note}</p></div></div>)}</div>
           <div className="rm-connection"><span>Relationship</span><b>{selected.relation}</b></div>
-        </aside>
+        </aside>}
       </section>
 
-      <section className="rm-intelligence">
+      {tab === "opportunities" && <section className="rm-intelligence">
         <div className="rm-ai-card">
           <div className="rm-ai-title"><span>✦</span><div><p className="rm-eyebrow">TALK TO YOUR DATA</p><h2>Ask what you need</h2></div></div>
           <form onSubmit={ask}><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Ask your network" /><button type="submit">Ask →</button></form>
@@ -239,7 +239,7 @@ export function RelationshipApp() {
           <div className="rm-answer"><p className="rm-answer-label">ANSWER</p><h3>{result.title}</h3><p>{result.text}</p><small>↳ {result.evidence}</small></div>
         </div>
         <div className="rm-opportunity-card"><div className="rm-card-label"><span>OPPORTUNITY FOUND</span><b>High signal</b></div><p className="rm-eyebrow">WARM INTRODUCTION</p><h2>Mei <i>→</i> Daniel</h2><div className="rm-mini-people"><span style={{ background: "#f58e7d" }}>ML</span><i>+</i><span style={{ background: "#a6d7c8" }}>DK</span></div><p>Mei advises Daniel at Stellr. You both care about AI agents for B2B workflows.</p><div className="rm-evidence"><b>Why this works</b><span>Shared B2B SaaS interest</span><span>Mei offered founder intros</span></div><button className="rm-draft-button" onClick={() => setShowDraft(true)}>Draft an intro <b>→</b></button></div>
-      </section>
+      </section>}
 
       <nav className="rm-mobile-nav" aria-label="Mobile navigation">
         <button className={`rm-mobile-connect ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}><span>+</span>Connect</button>
