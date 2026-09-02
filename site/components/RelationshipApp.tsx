@@ -46,6 +46,12 @@ const examples = [
   "Who should I follow up with this week?",
 ];
 
+const roomPeople: Contact[] = [
+  { id: "room-nadia", name: "Nadia Lim", initials: "NL", role: "Community Builder", company: "Gather SG", color: "#f2b6a0", tags: ["community", "events", "Singapore"], notes: ["Met through the ChatGPT Sites Hackathon room beacon."], lastTouch: "In room now", relation: "room beacon" },
+  { id: "room-ryan", name: "Ryan Teo", initials: "RT", role: "Indie Founder", company: "Loopworks", color: "#b8d9ca", tags: ["SaaS", "AI", "founders"], notes: ["Met through the ChatGPT Sites Hackathon room beacon."], lastTouch: "In room now", relation: "room beacon" },
+  { id: "room-sarah", name: "Sarah Ong", initials: "SO", role: "Product Designer", company: "Freelance", color: "#c8c3ec", tags: ["design", "product", "startups"], notes: ["Met through the ChatGPT Sites Hackathon room beacon."], lastTouch: "In room now", relation: "room beacon" },
+];
+
 function answerFor(query: string) {
   const q = query.toLowerCase();
   if (q.includes("promise") || q.includes("mei")) {
@@ -74,7 +80,10 @@ export function RelationshipApp() {
   const [showDraft, setShowDraft] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
-  const [tab, setTab] = useState<"connect" | "people" | "opportunities">("people");
+  const [tab, setTab] = useState<"connect" | "people" | "opportunities" | "organise">("people");
+  const [room, setRoom] = useState("ChatGPT Sites Hackathon");
+  const [beaconJoined, setBeaconJoined] = useState(false);
+  const [roomConnections, setRoomConnections] = useState<string[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -124,6 +133,11 @@ export function RelationshipApp() {
   function ask(event?: FormEvent) {
     event?.preventDefault();
     setResult(answerFor(query));
+  }
+
+  function connectRoomPerson(person: Contact) {
+    setContacts((current) => current.some((contact) => contact.id === person.id) ? current : [...current, person]);
+    setRoomConnections((current) => current.includes(person.id) ? current : [...current, person.id]);
   }
 
   async function importProfile(event: FormEvent) {
@@ -186,7 +200,7 @@ export function RelationshipApp() {
     <main className="rm-app">
       <header className="rm-topbar">
         <button className="rm-brand" onClick={() => setTab("people")} aria-label="Open people"><span className="rm-brand-mark">P</span><span>PeterIndex</span></button>
-        <nav aria-label="App navigation"><button className={`rm-connect-tab ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}>Connect</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "opportunities" ? "active" : ""} onClick={() => setTab("opportunities")}>Opportunities</button></nav>
+        <nav aria-label="App navigation"><button className={`rm-connect-tab ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}>Connect</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "opportunities" ? "active" : ""} onClick={() => setTab("opportunities")}>Opportunities</button><button className={tab === "organise" ? "active" : ""} onClick={() => setTab("organise")}>Organise</button></nav>
       </header>
 
       <section className="rm-hero">
@@ -196,8 +210,8 @@ export function RelationshipApp() {
 
       <section className="rm-workspace">
         <div className="rm-main-panel">
-          <div className="rm-panel-heading"><div><p className="rm-eyebrow">{tab === "opportunities" ? "WARM PATHS" : tab === "connect" ? "CONNECT + CAPTURE" : "PEOPLE DIRECTORY"}</p><h2>{tab === "opportunities" ? "Opportunities, mapped" : tab === "connect" ? "Add someone useful" : "People, with context"}</h2></div><span className="rm-private">● Private to Pete</span></div>
-          {tab === "connect" ? <div className="rm-connect-panel"><div className="rm-connect-copy"><h3>Capture who they are<br /><em>while it is fresh.</em></h3><p>Scan a contact card or save a LinkedIn profile, then add the session context that matters.</p><button onClick={() => setImportOpen(true)}>Add a person <b>+</b></button></div><div className="rm-connect-steps"><span><b>01</b> Scan or add profile</span><span><b>02</b> Save session context</span><span><b>03</b> Find warm paths later</span></div></div> : tab === "opportunities" ? (
+          <div className="rm-panel-heading"><div><p className="rm-eyebrow">{tab === "opportunities" ? "WARM PATHS" : tab === "organise" ? "ROOM BEACON" : tab === "connect" ? "CONNECT + CAPTURE" : "PEOPLE DIRECTORY"}</p><h2>{tab === "opportunities" ? "Opportunities, mapped" : tab === "organise" ? "Make a room useful" : tab === "connect" ? "Add someone useful" : "People, with context"}</h2></div><span className="rm-private">● Private to Pete</span></div>
+          {tab === "organise" ? <div className="rm-organise-panel"><div className="rm-beacon-copy"><span className="rm-beacon-signal">●</span><h3>Send a temporary<br /><em>room signal.</em></h3><p>People in this room can opt in, see who is around, and turn a quick hello into a useful connection.</p><label>Room name<input value={room} onChange={(event) => setRoom(event.target.value)} /></label><button onClick={() => setBeaconJoined(true)}>{beaconJoined ? "You are visible in this room" : "Join room beacon"} <b>→</b></button><small>No profiles. No swiping. Just this room.</small></div><div className="rm-room-list"><div className="rm-room-head"><span>{beaconJoined ? "LIVE ROOM" : "ROOM PREVIEW"}</span><b>{roomPeople.length} people nearby</b></div>{roomPeople.map((person) => <div className="rm-room-person" key={person.id}><span className="rm-avatar" style={{ background: person.color }}>{person.initials}</span><div><b>{person.name}</b><small>{person.role} · {person.company}</small></div><button onClick={() => connectRoomPerson(person)} disabled={roomConnections.includes(person.id)}>{roomConnections.includes(person.id) ? "Added" : "Connect"}</button></div>)}</div></div> : tab === "connect" ? <div className="rm-connect-panel"><div className="rm-connect-copy"><h3>Capture who they are<br /><em>while it is fresh.</em></h3><p>Scan a contact card or save a LinkedIn profile, then add the session context that matters.</p><button onClick={() => setImportOpen(true)}>Add a person <b>+</b></button></div><div className="rm-connect-steps"><span><b>01</b> Scan or add profile</span><span><b>02</b> Save session context</span><span><b>03</b> Find warm paths later</span></div></div> : tab === "opportunities" ? (
             <div className="rm-graph" aria-label="Relationship network graph">
               <div className="rm-graph-hint">Tap a person to inspect a warm path</div>
               <div className="rm-line rm-line-one" /><div className="rm-line rm-line-two" /><div className="rm-line rm-line-three" /><div className="rm-line rm-line-four" /><div className="rm-line rm-line-five" />
@@ -231,6 +245,7 @@ export function RelationshipApp() {
         <button className={`rm-mobile-connect ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}><span>+</span>Connect</button>
         <button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}><span>◉</span>People</button>
         <button className={tab === "opportunities" ? "active" : ""} onClick={() => setTab("opportunities")}><span>⌘</span>Opportunities</button>
+        <button className={tab === "organise" ? "active" : ""} onClick={() => setTab("organise")}><span>⌁</span>Organise</button>
       </nav>
 
       {noteOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={saveNote}><button type="button" className="rm-close" onClick={() => setNoteOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CAPTURE CONTEXT</p><h2>What mattered?</h2><p>Add meeting context, a promise, or a follow-up while it is fresh.</p><label>Relationship note<textarea required value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="Met at... They are looking for... I promised to..." /></label><button type="submit" className="rm-modal-submit">Save context →</button></form></div>}
