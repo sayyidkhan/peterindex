@@ -1,0 +1,183 @@
+"use client";
+
+import { FormEvent, useMemo, useState } from "react";
+import "./relationship-app.css";
+
+type Contact = {
+  id: string;
+  name: string;
+  initials: string;
+  role: string;
+  company: string;
+  color: string;
+  tags: string[];
+  notes: string[];
+  lastTouch: string;
+  relation: string;
+};
+
+const seedContacts: Contact[] = [
+  {
+    id: "you", name: "You", initials: "SY", role: "AI Engineer", company: "Sembcorp", color: "#f6bd60",
+    tags: ["AI agents", "SaaS", "Singapore"], notes: ["Building Context Canvas — a private relationship mapper."], lastTouch: "Today", relation: "centre",
+  },
+  {
+    id: "mei", name: "Mei Lin", initials: "ML", role: "Venture Partner", company: "Citrine Ventures", color: "#f58e7d",
+    tags: ["B2B SaaS", "fundraising", "Singapore"], notes: ["Met at Singapore FinTech Festival. Offered to share founder introductions."], lastTouch: "2 days ago", relation: "met at SFF",
+  },
+  {
+    id: "daniel", name: "Daniel Koh", initials: "DK", role: "Founder", company: "Stellr", color: "#a6d7c8",
+    tags: ["B2B SaaS", "growth", "hiring"], notes: ["Runs Stellr, a B2B workflow platform. Looking for an AI product collaborator."], lastTouch: "1 week ago", relation: "advised by Mei",
+  },
+  {
+    id: "aisha", name: "Aisha Rahman", initials: "AR", role: "Product Lead", company: "Circles", color: "#a9b4ed",
+    tags: ["product", "climate tech", "community"], notes: ["Former DBS colleague. Interested in AI-powered sustainability workflows."], lastTouch: "Mar 14", relation: "ex-DBS",
+  },
+  {
+    id: "jun", name: "Jun Wei", initials: "JW", role: "Design Director", company: "Supernova", color: "#d5a9e9",
+    tags: ["design", "B2B SaaS", "mentoring"], notes: ["Met through hackathon community. Mentors early-stage product teams."], lastTouch: "Mar 02", relation: "hackathon",
+  },
+];
+
+const examples = [
+  "Who can introduce me to B2B SaaS founders?",
+  "What did I promise Mei?",
+  "Who should I follow up with this week?",
+];
+
+function answerFor(query: string) {
+  const q = query.toLowerCase();
+  if (q.includes("promise") || q.includes("mei")) {
+    return { title: "Your context with Mei", text: "You met Mei at Singapore FinTech Festival and said you would send her your agentic AI hackathon prototype.", people: ["Mei Lin"], evidence: "Meeting note · Singapore FinTech Festival · 2 days ago" };
+  }
+  if (q.includes("follow") || q.includes("week")) {
+    return { title: "3 warm follow-ups", text: "Mei is the strongest next move: she offered founder introductions. Daniel is looking for an AI product collaborator. Aisha is exploring sustainability workflows.", people: ["Mei Lin", "Daniel Koh", "Aisha Rahman"], evidence: "Based on recency, open loops, and shared interests" };
+  }
+  return { title: "A warm path to B2B SaaS founders", text: "Mei can introduce you to Daniel. She advises him at Stellr, and both of you have discussed B2B SaaS and AI agents.", people: ["Mei Lin", "Daniel Koh"], evidence: "Mei’s note · Daniel’s profile · shared B2B SaaS interest" };
+}
+
+export function RelationshipApp() {
+  const [contacts, setContacts] = useState(seedContacts);
+  const [selectedId, setSelectedId] = useState("mei");
+  const [query, setQuery] = useState(examples[0]);
+  const [result, setResult] = useState(() => answerFor(examples[0]));
+  const [importOpen, setImportOpen] = useState(false);
+  const [url, setUrl] = useState("");
+  const [imported, setImported] = useState(false);
+  const [showDraft, setShowDraft] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteText, setNoteText] = useState("");
+  const [tab, setTab] = useState<"map" | "people">("map");
+
+  const selected = useMemo(() => contacts.find((contact) => contact.id === selectedId) ?? contacts[1], [contacts, selectedId]);
+
+  function ask(event?: FormEvent) {
+    event?.preventDefault();
+    setResult(answerFor(query));
+  }
+
+  async function importProfile(event: FormEvent) {
+    event.preventDefault();
+    const newContact: Contact = {
+      id: "priya", name: "Priya Nair", initials: "PN", role: "Startup Programs", company: "Google for Startups", color: "#f4cf68",
+      tags: ["founders", "AI", "Singapore"], notes: ["Imported from LinkedIn. Add your first meeting context to make this relationship useful."], lastTouch: "Just now", relation: "LinkedIn import",
+    };
+    setContacts((current) => current.some((contact) => contact.id === newContact.id) ? current : [...current, newContact]);
+    setSelectedId(newContact.id);
+    setImportOpen(false);
+    setImported(true);
+    setUrl("");
+    setTab("people");
+    try {
+      await fetch("/api/contacts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: newContact.name,
+          role: newContact.role,
+          company: newContact.company,
+          linkedinUrl: url,
+          skills: newContact.tags,
+        }),
+      });
+    } catch {
+      // Demo remains usable if persistence is unavailable during local preview.
+    }
+  }
+
+  async function saveNote(event: FormEvent) {
+    event.preventDefault();
+    const summary = noteText.trim();
+    if (!summary) return;
+
+    setContacts((current) =>
+      current.map((contact) =>
+        contact.id === selected.id
+          ? { ...contact, notes: [summary, ...contact.notes], lastTouch: "Just now" }
+          : contact,
+      ),
+    );
+    setNoteOpen(false);
+    setNoteText("");
+    try {
+      await fetch("/api/conversations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ contactId: selected.id, summary }),
+      });
+    } catch {
+      // Demo remains usable if persistence is unavailable during local preview.
+    }
+  }
+
+  return (
+    <main className="rm-app">
+      <header className="rm-topbar">
+        <button className="rm-brand" onClick={() => setTab("map")} aria-label="Open relationship map"><span className="rm-brand-mark">C</span><span>Context Canvas</span></button>
+        <nav aria-label="App navigation"><button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}>Network</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button></nav>
+        <button className="rm-import-button" onClick={() => setImportOpen(true)}><b>+</b> Import profile</button>
+      </header>
+
+      <section className="rm-hero">
+        <div><p className="rm-eyebrow">PRIVATE RELATIONSHIP INTELLIGENCE</p><h1>Map relationships.<br /><em>Find your path.</em></h1><p className="rm-subtitle">Turn the people you meet into context, warm paths, and your next best move.</p></div>
+        <div className="rm-hero-stat"><strong>{contacts.length - 1}</strong><span>people in your<br />relationship map</span><i>↗</i></div>
+      </section>
+
+      <section className="rm-workspace">
+        <div className="rm-main-panel">
+          <div className="rm-panel-heading"><div><p className="rm-eyebrow">{tab === "map" ? "LIVE NETWORK" : "PEOPLE DIRECTORY"}</p><h2>{tab === "map" ? "Your relationship map" : "People, with context"}</h2></div><span className="rm-private">● Private to you</span></div>
+          {tab === "map" ? (
+            <div className="rm-graph" aria-label="Relationship network graph">
+              <div className="rm-graph-hint">Click a person to explore their context</div>
+              <div className="rm-line rm-line-one" /><div className="rm-line rm-line-two" /><div className="rm-line rm-line-three" /><div className="rm-line rm-line-four" /><div className="rm-line rm-line-five" />
+              {contacts.slice(0, 5).map((contact) => <button key={contact.id} className={`rm-node rm-node-${contact.id} ${selectedId === contact.id ? "selected" : ""}`} onClick={() => setSelectedId(contact.id)}><span style={{ background: contact.color }}>{contact.initials}</span><b>{contact.name}</b><small>{contact.relation}</small></button>)}
+              {imported && <button className="rm-node rm-node-priya selected" onClick={() => setSelectedId("priya")}><span style={{ background: "#f4cf68" }}>PN</span><b>Priya Nair</b><small>LinkedIn import</small></button>}
+              <div className="rm-graph-legend"><span><i className="dot warm" />warm path</span><span><i className="dot" />relationship</span></div>
+            </div>
+          ) : <div className="rm-directory">{contacts.filter((contact) => contact.id !== "you").map((contact) => <button className={`rm-person-row ${selectedId === contact.id ? "selected" : ""}`} key={contact.id} onClick={() => setSelectedId(contact.id)}><span className="rm-avatar" style={{ background: contact.color }}>{contact.initials}</span><span><b>{contact.name}</b><small>{contact.role} · {contact.company}</small></span><em>{contact.lastTouch}</em></button>)}</div>}
+        </div>
+
+        <aside className="rm-profile-panel">
+          <div className="rm-profile-head"><span className="rm-avatar rm-avatar-large" style={{ background: selected.color }}>{selected.initials}</span><div><p className="rm-eyebrow">RELATIONSHIP PROFILE</p><h2>{selected.name}</h2><p>{selected.role} · {selected.company}</p></div></div>
+          <div className="rm-tag-list">{selected.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+          <div className="rm-timeline"><div className="rm-timeline-title"><h3>Context timeline</h3><button onClick={() => setNoteOpen(true)}>+ Add note</button></div>{selected.notes.map((note, index) => <div className="rm-note" key={note}><i /><div><span>{index === 0 ? selected.lastTouch : "Earlier"}</span><p>{note}</p></div></div>)}</div>
+          <div className="rm-connection"><span>Relationship</span><b>{selected.relation}</b></div>
+        </aside>
+      </section>
+
+      <section className="rm-intelligence">
+        <div className="rm-ai-card">
+          <div className="rm-ai-title"><span>✦</span><div><p className="rm-eyebrow">ASK YOUR NETWORK</p><h2>Find what’s already here</h2></div></div>
+          <form onSubmit={ask}><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Ask your network" /><button type="submit">Ask →</button></form>
+          <div className="rm-example-list">{examples.map((example) => <button key={example} onClick={() => { setQuery(example); setResult(answerFor(example)); }}><span>↗</span>{example}</button>)}</div>
+          <div className="rm-answer"><p className="rm-answer-label">ANSWER</p><h3>{result.title}</h3><p>{result.text}</p><small>↳ {result.evidence}</small></div>
+        </div>
+        <div className="rm-opportunity-card"><div className="rm-card-label"><span>OPPORTUNITY FOUND</span><b>High signal</b></div><p className="rm-eyebrow">WARM INTRODUCTION</p><h2>Mei <i>→</i> Daniel</h2><div className="rm-mini-people"><span style={{ background: "#f58e7d" }}>ML</span><i>+</i><span style={{ background: "#a6d7c8" }}>DK</span></div><p>Mei advises Daniel at Stellr. You both care about AI agents for B2B workflows.</p><div className="rm-evidence"><b>Why this works</b><span>Shared B2B SaaS interest</span><span>Mei offered founder intros</span></div><button className="rm-draft-button" onClick={() => setShowDraft(true)}>Draft an intro <b>→</b></button></div>
+      </section>
+
+      {noteOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={saveNote}><button type="button" className="rm-close" onClick={() => setNoteOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CAPTURE CONTEXT</p><h2>What mattered?</h2><p>Add meeting context, a promise, or a follow-up while it is fresh.</p><label>Relationship note<textarea required value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="Met at... They are looking for... I promised to..." /></label><button type="submit" className="rm-modal-submit">Save context →</button></form></div>}
+      {importOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={importProfile}><button type="button" className="rm-close" onClick={() => setImportOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">FAST CAPTURE</p><h2>Bring in a LinkedIn profile</h2><p>Paste a profile URL. This demo imports a realistic contact, then lets you add your meeting context.</p><label>LinkedIn profile URL<input required value={url} onChange={(event) => setUrl(event.target.value)} placeholder="linkedin.com/in/name" type="url" /></label><button type="submit" className="rm-modal-submit">Import profile →</button><small>Demo import only. No LinkedIn data is accessed.</small></form></div>}
+      {showDraft && <div className="rm-modal-backdrop" role="presentation"><div className="rm-modal rm-draft"><button className="rm-close" onClick={() => setShowDraft(false)} aria-label="Close">×</button><p className="rm-eyebrow">DRAFT INTRODUCTION</p><h2>A simple warm ask</h2><textarea readOnly value={"Hi Mei — great catching up at SFF. I saw that Daniel is building Stellr in the B2B workflow space. I’m exploring AI agents for operators and would love to learn from his journey. Would you be comfortable connecting us?"} /><button className="rm-modal-submit" onClick={() => { setShowDraft(false); alert("Draft copied to your next move list."); }}>Save to next moves →</button></div></div>}
+    </main>
+  );
+}
