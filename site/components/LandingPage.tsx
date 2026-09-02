@@ -12,6 +12,10 @@ export function LandingPage() {
     <main className="pi-site">
       <nav className="pi-nav" aria-label="Main navigation">
         <a className="pi-logo" href="/" aria-label="PeterIndex home"><span>PI</span> PeterIndex</a>
+        <div className="pi-nav-links">
+          <a href="#how-it-works">How it works</a>
+          <a href="/stack">Tech stack</a>
+        </div>
         <a className="pi-demo-link" href="/app">Try the demo <b>↗</b></a>
       </nav>
 
