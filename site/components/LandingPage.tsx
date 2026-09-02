@@ -10,9 +10,9 @@ export function LandingPage() {
   return (
     <main className="cc-site">
       <nav className="cc-nav" aria-label="Main navigation">
-        <a className="cc-logo" href="/" aria-label="Context Canvas home">
+        <a className="cc-logo" href="/" aria-label="PeterIndex home">
           <span className="cc-logo-mark"><i /><i /><i /></span>
-          Context Canvas
+          PeterIndex
         </a>
         <div className="cc-nav-links">
           <a href="#how-it-works">How it works</a>
@@ -24,35 +24,35 @@ export function LandingPage() {
       <section className="cc-hero">
         <div className="cc-hero-copy">
           <p className="cc-kicker"><span /> RELATIONSHIP INTELLIGENCE</p>
-          <h1>Know your network.<br /><em>Use it better.</em></h1>
-          <p className="cc-lede">Context Canvas turns people you meet into a living map of context, trust, and possible next moves.</p>
+          <h1>Peter got laid off.<br /><em>His network did not.</em></h1>
+          <p className="cc-lede">PeterIndex is networking intelligence that helps you remember people, understand context, and discover opportunities.</p>
           <div className="cc-hero-actions">
-            <a className="cc-button cc-button-dark" href="/app">Build your map <b>→</b></a>
+            <a className="cc-button cc-button-dark" href="/app">Help Peter find a path <b>→</b></a>
             <a className="cc-text-link" href="#how-it-works">See the workflow <b>↓</b></a>
           </div>
-          <p className="cc-fine-print">Private by default. Built for people who work through people.</p>
+          <p className="cc-fine-print">Private by default. Built for career comebacks and people people.</p>
         </div>
 
-        <div className="cc-product-preview" aria-label="Context Canvas product preview">
-          <div className="cc-preview-top"><span className="cc-preview-logo">C</span><b>Context Canvas</b><span className="cc-preview-private">● Private</span></div>
+        <div className="cc-product-preview" aria-label="PeterIndex product preview">
+          <div className="cc-preview-top"><span className="cc-preview-logo">P</span><b>PeterIndex</b><span className="cc-preview-private">● Private</span></div>
           <div className="cc-preview-body">
-            <div className="cc-preview-label">YOUR NETWORK</div>
-            <h2>One warm path,<br />made visible.</h2>
+            <div className="cc-preview-label">PETER&apos;S COMEBACK MAP</div>
+            <h2>One warm path.<br />One less awkward coffee.</h2>
             <div className="cc-network-canvas">
               <i className="cc-wire cc-wire-1" /><i className="cc-wire cc-wire-2" /><i className="cc-wire cc-wire-3" />
-              <div className="cc-person cc-person-you"><span>SY</span><b>You</b></div>
+              <div className="cc-person cc-person-you"><span>P</span><b>Pete</b></div>
               <div className="cc-person cc-person-mei"><span>ML</span><b>Mei</b><small>Investor</small></div>
               <div className="cc-person cc-person-daniel"><span>DK</span><b>Daniel</b><small>Founder</small></div>
               <div className="cc-event-pill">Singapore FinTech Festival</div>
             </div>
-            <div className="cc-insight"><span>✦</span><div><small>WARM OPPORTUNITY</small><b>Mei can introduce you to Daniel.</b><p>Shared B2B SaaS focus · source-backed</p></div><i>→</i></div>
+            <div className="cc-insight"><span>✦</span><div><small>WARM OPPORTUNITY</small><b>Mei can introduce Pete to Daniel.</b><p>Better than cold-emailing 47 strangers</p></div><i>→</i></div>
           </div>
         </div>
       </section>
 
       <section className="cc-problem">
-        <p className="cc-kicker">THE PROBLEM</p>
-        <div><h2>Relationships compound.<br /><em>Forgotten context does not.</em></h2><p>Contacts tell you who someone is. They do not tell you why they matter, what you promised, or who they might unlock.</p></div>
+        <p className="cc-kicker">PETER&apos;S PROBLEM</p>
+        <div><h2>He remembered names.<br /><em>Not why they mattered.</em></h2><p>When work disappeared, Pete discovered his contacts were not a network. They were a box of business cards with anxiety.</p></div>
       </section>
 
       <section className="cc-value" id="how-it-works">
@@ -75,12 +75,12 @@ export function LandingPage() {
       </section>
 
       <section className="cc-final">
-        <p className="cc-kicker">CONTEXT, NOT JUST CONTACTS</p>
-        <h2>Make your network<br /><em>work harder for you.</em></h2>
-        <a className="cc-button cc-button-light" href="/app">Open Context Canvas <b>→</b></a>
+        <p className="cc-kicker">PETER&apos;S NEXT MOVE</p>
+        <h2>Less networking theatre.<br /><em>More real opportunity.</em></h2>
+        <a className="cc-button cc-button-light" href="/app">Open PeterIndex <b>→</b></a>
       </section>
 
-      <footer className="cc-footer"><span>Context Canvas</span><span>Map relationships. Find your path.</span><a href="/stack">Tech stack</a></footer>
+      <footer className="cc-footer"><span>PeterIndex</span><span>Remember people. Find opportunities.</span><a href="/stack">Tech stack</a></footer>
     </main>
   );
 }

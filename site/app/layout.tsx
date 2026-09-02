@@ -23,19 +23,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(`${protocol}://${host}`),
-    title: "Context Canvas | Map relationships. Find your path.",
+    title: "PeterIndex | Remember people. Find opportunities.",
     description:
-      "Private relationship intelligence for capturing context, mapping connections, and finding warm opportunities.",
+      "Networking intelligence that helps you remember people, understand context, and discover opportunities.",
     openGraph: {
-      title: "Context Canvas | Map relationships. Find your path.",
-      description: "Map relationships. Find your path.",
-      images: [{ url: "/og.png", width: 1728, height: 904 }],
+      title: "PeterIndex | Remember people. Find opportunities.",
+      description: "Networking intelligence that helps you remember people, understand context, and discover opportunities.",
     },
     twitter: {
       card: "summary_large_image",
-      title: "Context Canvas | Map relationships. Find your path.",
-      description: "Map relationships. Find your path.",
-      images: ["/og.png"],
+      title: "PeterIndex | Remember people. Find opportunities.",
+      description: "Networking intelligence that helps you remember people, understand context, and discover opportunities.",
     },
     icons: {
       icon: "/favicon.svg",
