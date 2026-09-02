@@ -76,7 +76,7 @@ export function RelationshipApp() {
   const [noteText, setNoteText] = useState("");
   const [onboardingOpen, setOnboardingOpen] = useState(true);
   const [onboardingStep, setOnboardingStep] = useState<0 | 1 | 2 | 3>(0);
-  const [tab, setTab] = useState<"map" | "people">("map");
+  const [tab, setTab] = useState<"map" | "people">("people");
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -196,8 +196,7 @@ export function RelationshipApp() {
     <main className="rm-app">
       <header className="rm-topbar">
         <button className="rm-brand" onClick={() => setTab("map")} aria-label="Open relationship map"><span className="rm-brand-mark">P</span><span>PeterIndex</span></button>
-        <nav aria-label="App navigation"><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}>Network</button></nav>
-        <button className="rm-guide-button" onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); }}>How it works</button><button className="rm-import-button" onClick={() => setImportOpen(true)}><b>+</b> Connect person</button>
+        <nav aria-label="App navigation"><button className="rm-connect-tab" onClick={() => setImportOpen(true)}>Connect</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}>Opportunities</button></nav>
       </header>
 
       <section className="rm-hero">
@@ -207,10 +206,10 @@ export function RelationshipApp() {
 
       <section className="rm-workspace">
         <div className="rm-main-panel">
-          <div className="rm-panel-heading"><div><p className="rm-eyebrow">{tab === "map" ? "PETER'S LIVE NETWORK" : "PEOPLE DIRECTORY"}</p><h2>{tab === "map" ? "Pete's relationship map" : "People, with context"}</h2></div><span className="rm-private">● Private to Pete</span></div>
+          <div className="rm-panel-heading"><div><p className="rm-eyebrow">{tab === "map" ? "WARM PATHS" : "PEOPLE DIRECTORY"}</p><h2>{tab === "map" ? "Opportunities, mapped" : "People, with context"}</h2></div><span className="rm-private">● Private to Pete</span></div>
           {tab === "map" ? (
             <div className="rm-graph" aria-label="Relationship network graph">
-              <div className="rm-graph-hint">Click a person to explore their context</div>
+              <div className="rm-graph-hint">Tap a person to inspect a warm path</div>
               <div className="rm-line rm-line-one" /><div className="rm-line rm-line-two" /><div className="rm-line rm-line-three" /><div className="rm-line rm-line-four" /><div className="rm-line rm-line-five" />
               {contacts.slice(0, 5).map((contact) => <button key={contact.id} className={`rm-node rm-node-${contact.id} ${selectedId === contact.id ? "selected" : ""}`} onClick={() => setSelectedId(contact.id)}><span style={{ background: contact.color }}>{contact.initials}</span><b>{contact.name}</b><small>{contact.relation}</small></button>)}
               {imported && <button className="rm-node rm-node-priya selected" onClick={() => setSelectedId("priya")}><span style={{ background: "#f4cf68" }}>PN</span><b>Priya Nair</b><small>LinkedIn import</small></button>}
@@ -239,10 +238,9 @@ export function RelationshipApp() {
       </section>
 
       <nav className="rm-mobile-nav" aria-label="Mobile navigation">
-        <button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}><span>◉</span>People</button>
-        <button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}><span>⌘</span>Network</button>
         <button className="rm-mobile-connect" onClick={() => setImportOpen(true)}><span>+</span>Connect</button>
-        <button onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); }}><span>?</span>Guide</button>
+        <button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}><span>◉</span>People</button>
+        <button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}><span>⌘</span>Opportunities</button>
       </nav>
 
       {onboardingOpen && <div className="rm-onboarding-backdrop" role="presentation"><section className="rm-onboarding" aria-label="PeterIndex setup"><button className="rm-onboarding-close" onClick={() => setOnboardingOpen(false)}>Skip</button><p className="rm-eyebrow">{onboardingStep === 0 ? "GET STARTED" : onboardingStep === 2 ? "02 / CAPTURE" : "03 / DISCOVER"}</p>{onboardingStep === 0 && <><h2>Three things.<br /><em>One useful network.</em></h2><div className="rm-onboarding-list"><span><b>1</b> Connect and capture</span><span><b>2</b> Talk to your data</span><span><b>3</b> Find opportunities</span></div><button className="rm-onboarding-primary" onClick={() => { setOnboardingStep(1); setOnboardingOpen(false); setImportOpen(true); }}>Connect first person <b>→</b></button></>}{onboardingStep === 2 && <><h2>Save what<br /><em>mattered.</em></h2><p>Capture session details, useful context, and a shared recap they can confirm.</p><button className="rm-onboarding-primary" onClick={() => { setOnboardingOpen(false); setNoteOpen(true); }}>Capture session <b>→</b></button></>}{onboardingStep === 3 && <><h2>Now ask.<br /><em>Then uncover.</em></h2><p>Talk to your relationship data. PeterIndex shows the people and context behind each opportunity.</p><button className="rm-onboarding-primary" onClick={() => { setQuery(examples[0]); setResult(answerFor(examples[0])); setSelectedId("mei"); setTab("map"); setOnboardingOpen(false); }}>Show opportunity <b>→</b></button></>}</section></div>}
