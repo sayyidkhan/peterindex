@@ -196,7 +196,7 @@ export function RelationshipApp() {
     <main className="rm-app">
       <header className="rm-topbar">
         <button className="rm-brand" onClick={() => setTab("map")} aria-label="Open relationship map"><span className="rm-brand-mark">P</span><span>PeterIndex</span></button>
-        <nav aria-label="App navigation"><button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}>Network</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button></nav>
+        <nav aria-label="App navigation"><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}>Network</button></nav>
         <button className="rm-guide-button" onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); }}>How it works</button><button className="rm-import-button" onClick={() => setImportOpen(true)}><b>+</b> Connect person</button>
       </header>
 
@@ -239,8 +239,8 @@ export function RelationshipApp() {
       </section>
 
       <nav className="rm-mobile-nav" aria-label="Mobile navigation">
-        <button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}><span>⌘</span>Network</button>
         <button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}><span>◉</span>People</button>
+        <button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}><span>⌘</span>Network</button>
         <button className="rm-mobile-connect" onClick={() => setImportOpen(true)}><span>+</span>Connect</button>
         <button onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); }}><span>?</span>Guide</button>
       </nav>
