@@ -229,7 +229,7 @@ export function RelationshipApp({ logoutPath }: RelationshipAppProps) {
         <button className="rm-brand" onClick={() => setTab("people")} aria-label="Open people"><span className="rm-brand-mark">P</span><span>PeterIndex</span></button>
         <nav aria-label="App navigation"><button className={`rm-connect-tab ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}>Connect</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "opportunities" ? "active" : ""} onClick={() => setTab("opportunities")}>Opportunities</button><button className={tab === "organise" ? "active" : ""} onClick={() => setTab("organise")}>Organise</button></nav>
         <div className="rm-settings" ref={settingsRef}>
-          <button className="rm-settings-trigger" type="button" onClick={() => setSettingsOpen((open) => !open)} aria-expanded={settingsOpen} aria-controls="settings-menu"><span aria-hidden="true">⚙</span> Settings</button>
+          <button className="rm-settings-trigger" type="button" onClick={() => setSettingsOpen((open) => !open)} aria-label="Open settings" aria-expanded={settingsOpen} aria-controls="settings-menu"><span aria-hidden="true">⚙</span></button>
           {settingsOpen && <div className="rm-settings-popover" id="settings-menu" role="menu" aria-label="Settings menu">
             <div className="rm-settings-heading"><b>PeterIndex</b><span>Account &amp; workspace</span></div>
             <div className="rm-mcp-status"><span>MCP connections</span><small>Coming soon</small></div>
