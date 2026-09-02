@@ -74,7 +74,7 @@ export function RelationshipApp() {
   const [showDraft, setShowDraft] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
-  const [tab, setTab] = useState<"map" | "people">("people");
+  const [tab, setTab] = useState<"connect" | "people" | "opportunities">("people");
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -185,8 +185,8 @@ export function RelationshipApp() {
   return (
     <main className="rm-app">
       <header className="rm-topbar">
-        <button className="rm-brand" onClick={() => setTab("map")} aria-label="Open relationship map"><span className="rm-brand-mark">P</span><span>PeterIndex</span></button>
-        <nav aria-label="App navigation"><button className="rm-connect-tab" onClick={() => setImportOpen(true)}>Connect</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}>Opportunities</button></nav>
+        <button className="rm-brand" onClick={() => setTab("people")} aria-label="Open people"><span className="rm-brand-mark">P</span><span>PeterIndex</span></button>
+        <nav aria-label="App navigation"><button className={`rm-connect-tab ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}>Connect</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "opportunities" ? "active" : ""} onClick={() => setTab("opportunities")}>Opportunities</button></nav>
       </header>
 
       <section className="rm-hero">
@@ -196,8 +196,8 @@ export function RelationshipApp() {
 
       <section className="rm-workspace">
         <div className="rm-main-panel">
-          <div className="rm-panel-heading"><div><p className="rm-eyebrow">{tab === "map" ? "WARM PATHS" : "PEOPLE DIRECTORY"}</p><h2>{tab === "map" ? "Opportunities, mapped" : "People, with context"}</h2></div><span className="rm-private">● Private to Pete</span></div>
-          {tab === "map" ? (
+          <div className="rm-panel-heading"><div><p className="rm-eyebrow">{tab === "opportunities" ? "WARM PATHS" : tab === "connect" ? "CONNECT + CAPTURE" : "PEOPLE DIRECTORY"}</p><h2>{tab === "opportunities" ? "Opportunities, mapped" : tab === "connect" ? "Add someone useful" : "People, with context"}</h2></div><span className="rm-private">● Private to Pete</span></div>
+          {tab === "connect" ? <div className="rm-connect-panel"><div className="rm-connect-copy"><h3>Capture who they are<br /><em>while it is fresh.</em></h3><p>Scan a contact card or save a LinkedIn profile, then add the session context that matters.</p><button onClick={() => setImportOpen(true)}>Add a person <b>+</b></button></div><div className="rm-connect-steps"><span><b>01</b> Scan or add profile</span><span><b>02</b> Save session context</span><span><b>03</b> Find warm paths later</span></div></div> : tab === "opportunities" ? (
             <div className="rm-graph" aria-label="Relationship network graph">
               <div className="rm-graph-hint">Tap a person to inspect a warm path</div>
               <div className="rm-line rm-line-one" /><div className="rm-line rm-line-two" /><div className="rm-line rm-line-three" /><div className="rm-line rm-line-four" /><div className="rm-line rm-line-five" />
@@ -228,9 +228,9 @@ export function RelationshipApp() {
       </section>
 
       <nav className="rm-mobile-nav" aria-label="Mobile navigation">
-        <button className="rm-mobile-connect" onClick={() => setImportOpen(true)}><span>+</span>Connect</button>
+        <button className={`rm-mobile-connect ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}><span>+</span>Connect</button>
         <button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}><span>◉</span>People</button>
-        <button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}><span>⌘</span>Opportunities</button>
+        <button className={tab === "opportunities" ? "active" : ""} onClick={() => setTab("opportunities")}><span>⌘</span>Opportunities</button>
       </nav>
 
       {noteOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={saveNote}><button type="button" className="rm-close" onClick={() => setNoteOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CAPTURE CONTEXT</p><h2>What mattered?</h2><p>Add meeting context, a promise, or a follow-up while it is fresh.</p><label>Relationship note<textarea required value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="Met at... They are looking for... I promised to..." /></label><button type="submit" className="rm-modal-submit">Save context →</button></form></div>}
