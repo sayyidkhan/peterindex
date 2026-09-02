@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import "./relationship-app.css";
+import "./onboarding.css";
 
 type Contact = {
   id: string;
@@ -67,6 +68,8 @@ export function RelationshipApp() {
   const [showDraft, setShowDraft] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
+  const [onboardingOpen, setOnboardingOpen] = useState(true);
+  const [onboardingStep, setOnboardingStep] = useState<0 | 1 | 2 | 3>(0);
   const [tab, setTab] = useState<"map" | "people">("map");
 
   const selected = useMemo(() => contacts.find((contact) => contact.id === selectedId) ?? contacts[1], [contacts, selectedId]);
@@ -88,6 +91,10 @@ export function RelationshipApp() {
     setImported(true);
     setUrl("");
     setTab("people");
+    if (onboardingStep === 1) {
+      setOnboardingStep(2);
+      setOnboardingOpen(true);
+    }
     try {
       await fetch("/api/contacts", {
         method: "POST",
@@ -119,6 +126,10 @@ export function RelationshipApp() {
     );
     setNoteOpen(false);
     setNoteText("");
+    if (onboardingStep === 2) {
+      setOnboardingStep(3);
+      setOnboardingOpen(true);
+    }
     try {
       await fetch("/api/conversations", {
         method: "POST",
@@ -135,7 +146,7 @@ export function RelationshipApp() {
       <header className="rm-topbar">
         <button className="rm-brand" onClick={() => setTab("map")} aria-label="Open relationship map"><span className="rm-brand-mark">C</span><span>Context Canvas</span></button>
         <nav aria-label="App navigation"><button className={tab === "map" ? "active" : ""} onClick={() => setTab("map")}>Network</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button></nav>
-        <button className="rm-import-button" onClick={() => setImportOpen(true)}><b>+</b> Import profile</button>
+        <button className="rm-guide-button" onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); }}>How it works</button><button className="rm-import-button" onClick={() => setImportOpen(true)}><b>+</b> Import profile</button>
       </header>
 
       <section className="rm-hero">
@@ -175,6 +186,7 @@ export function RelationshipApp() {
         <div className="rm-opportunity-card"><div className="rm-card-label"><span>OPPORTUNITY FOUND</span><b>High signal</b></div><p className="rm-eyebrow">WARM INTRODUCTION</p><h2>Mei <i>→</i> Daniel</h2><div className="rm-mini-people"><span style={{ background: "#f58e7d" }}>ML</span><i>+</i><span style={{ background: "#a6d7c8" }}>DK</span></div><p>Mei advises Daniel at Stellr. You both care about AI agents for B2B workflows.</p><div className="rm-evidence"><b>Why this works</b><span>Shared B2B SaaS interest</span><span>Mei offered founder intros</span></div><button className="rm-draft-button" onClick={() => setShowDraft(true)}>Draft an intro <b>→</b></button></div>
       </section>
 
+      {onboardingOpen && <div className="rm-onboarding-backdrop" role="presentation"><section className="rm-onboarding" aria-label="Context Canvas setup"><button className="rm-onboarding-close" onClick={() => setOnboardingOpen(false)}>Skip for now</button><div className="rm-onboarding-progress"><span className={onboardingStep >= 1 ? "done" : "active"}>1</span><i /><span className={onboardingStep >= 2 ? "done" : ""}>2</span><i /><span className={onboardingStep >= 3 ? "done" : ""}>3</span></div>{onboardingStep === 0 && <><p className="rm-eyebrow">WELCOME TO CONTEXT CANVAS</p><h2>Your network is already valuable.<br /><em>Make it visible.</em></h2><p>In three quick moves, turn a person you know into your first warm path.</p><div className="rm-onboarding-list"><span><b>1</b> Import a person</span><span><b>2</b> Add relationship context</span><span><b>3</b> Find an opportunity</span></div><button className="rm-onboarding-primary" onClick={() => { setOnboardingStep(1); setOnboardingOpen(false); setImportOpen(true); }}>Start with a LinkedIn profile <b>→</b></button></>}{onboardingStep === 2 && <><p className="rm-eyebrow">STEP 2 OF 3</p><h2>Give Priya<br /><em>some context.</em></h2><p>A profile tells you who someone is. Add why you met, what they need, or what you promised.</p><button className="rm-onboarding-primary" onClick={() => { setOnboardingOpen(false); setNoteOpen(true); }}>Add relationship note <b>→</b></button></>}{onboardingStep === 3 && <><p className="rm-eyebrow">STEP 3 OF 3</p><h2>Now find<br /><em>your first path.</em></h2><p>Context Canvas connects people through evidence, not guesses. Start with a useful question.</p><button className="rm-onboarding-primary" onClick={() => { setQuery(examples[0]); setResult(answerFor(examples[0])); setSelectedId("mei"); setTab("map"); setOnboardingOpen(false); }}>Show warm opportunity <b>→</b></button></>}</section></div>}
       {noteOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={saveNote}><button type="button" className="rm-close" onClick={() => setNoteOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CAPTURE CONTEXT</p><h2>What mattered?</h2><p>Add meeting context, a promise, or a follow-up while it is fresh.</p><label>Relationship note<textarea required value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="Met at... They are looking for... I promised to..." /></label><button type="submit" className="rm-modal-submit">Save context →</button></form></div>}
       {importOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={importProfile}><button type="button" className="rm-close" onClick={() => setImportOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">FAST CAPTURE</p><h2>Bring in a LinkedIn profile</h2><p>Paste a profile URL. This demo imports a realistic contact, then lets you add your meeting context.</p><label>LinkedIn profile URL<input required value={url} onChange={(event) => setUrl(event.target.value)} placeholder="linkedin.com/in/name" type="url" /></label><button type="submit" className="rm-modal-submit">Import profile →</button><small>Demo import only. No LinkedIn data is accessed.</small></form></div>}
       {showDraft && <div className="rm-modal-backdrop" role="presentation"><div className="rm-modal rm-draft"><button className="rm-close" onClick={() => setShowDraft(false)} aria-label="Close">×</button><p className="rm-eyebrow">DRAFT INTRODUCTION</p><h2>A simple warm ask</h2><textarea readOnly value={"Hi Mei — great catching up at SFF. I saw that Daniel is building Stellr in the B2B workflow space. I’m exploring AI agents for operators and would love to learn from his journey. Would you be comfortable connecting us?"} /><button className="rm-modal-submit" onClick={() => { setShowDraft(false); alert("Draft copied to your next move list."); }}>Save to next moves →</button></div></div>}
