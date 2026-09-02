@@ -63,7 +63,11 @@ function answerFor(query: string) {
   return { title: "A warm path to B2B SaaS founders", text: "Mei can introduce you to Daniel. She advises him at Stellr, and both of you have discussed B2B SaaS and AI agents.", people: ["Mei Lin", "Daniel Koh"], evidence: "Mei’s note · Daniel’s profile · shared B2B SaaS interest" };
 }
 
-export function RelationshipApp() {
+type RelationshipAppProps = {
+  logoutPath: string;
+};
+
+export function RelationshipApp({ logoutPath }: RelationshipAppProps) {
   const [contacts, setContacts] = useState(seedContacts);
   const [selectedId, setSelectedId] = useState("mei");
   const [query, setQuery] = useState(examples[0]);
@@ -84,8 +88,10 @@ export function RelationshipApp() {
   const [room, setRoom] = useState("ChatGPT Sites Hackathon");
   const [beaconJoined, setBeaconJoined] = useState(false);
   const [roomConnections, setRoomConnections] = useState<string[]>([]);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const settingsRef = useRef<HTMLDivElement>(null);
 
   const selected = useMemo(() => contacts.find((contact) => contact.id === selectedId) ?? contacts[1], [contacts, selectedId]);
 
@@ -117,6 +123,27 @@ export function RelationshipApp() {
       streamRef.current = null;
     };
   }, [cameraOpen]);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+
+    function closeSettings(event: MouseEvent) {
+      if (!settingsRef.current?.contains(event.target as Node)) {
+        setSettingsOpen(false);
+      }
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setSettingsOpen(false);
+    }
+
+    document.addEventListener("mousedown", closeSettings);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeSettings);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [settingsOpen]);
 
   function captureScan() {
     const video = videoRef.current;
@@ -201,6 +228,14 @@ export function RelationshipApp() {
       <header className="rm-topbar">
         <button className="rm-brand" onClick={() => setTab("people")} aria-label="Open people"><span className="rm-brand-mark">P</span><span>PeterIndex</span></button>
         <nav aria-label="App navigation"><button className={`rm-connect-tab ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}>Connect</button><button className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>People <span>{contacts.length - 1}</span></button><button className={tab === "opportunities" ? "active" : ""} onClick={() => setTab("opportunities")}>Opportunities</button><button className={tab === "organise" ? "active" : ""} onClick={() => setTab("organise")}>Organise</button></nav>
+        <div className="rm-settings" ref={settingsRef}>
+          <button className="rm-settings-trigger" type="button" onClick={() => setSettingsOpen((open) => !open)} aria-expanded={settingsOpen} aria-controls="settings-menu"><span aria-hidden="true">⚙</span> Settings</button>
+          {settingsOpen && <div className="rm-settings-popover" id="settings-menu" role="menu" aria-label="Settings menu">
+            <div className="rm-settings-heading"><b>PeterIndex</b><span>Account &amp; workspace</span></div>
+            <div className="rm-mcp-status"><span>MCP connections</span><small>Coming soon</small></div>
+            <a className="rm-logout" href={logoutPath} role="menuitem">Log out <span aria-hidden="true">↗</span></a>
+          </div>}
+        </div>
       </header>
 
       <section className="rm-hero">
