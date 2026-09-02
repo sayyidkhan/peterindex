@@ -33,21 +33,10 @@ export function LandingPage() {
           <p className="cc-fine-print">Private by default. Built for career comebacks and people people.</p>
         </div>
 
-        <div className="cc-product-preview" aria-label="PeterIndex product preview">
-          <div className="cc-preview-top"><span className="cc-preview-logo">P</span><b>PeterIndex</b><span className="cc-preview-private">● Private</span></div>
-          <div className="cc-preview-body">
-            <div className="cc-preview-label">PETER&apos;S COMEBACK MAP</div>
-            <h2>One warm path.<br />One less awkward coffee.</h2>
-            <div className="cc-network-canvas">
-              <i className="cc-wire cc-wire-1" /><i className="cc-wire cc-wire-2" /><i className="cc-wire cc-wire-3" />
-              <div className="cc-person cc-person-you"><span>P</span><b>Pete</b></div>
-              <div className="cc-person cc-person-mei"><span>ML</span><b>Mei</b><small>Investor</small></div>
-              <div className="cc-person cc-person-daniel"><span>DK</span><b>Daniel</b><small>Founder</small></div>
-              <div className="cc-event-pill">Singapore FinTech Festival</div>
-            </div>
-            <div className="cc-insight"><span>✦</span><div><small>WARM OPPORTUNITY</small><b>Mei can introduce Pete to Daniel.</b><p>Better than cold-emailing 47 strangers</p></div><i>→</i></div>
-          </div>
-        </div>
+        <aside className="cc-pete-visual" aria-label="Pete, rebuilding his network">
+          <img src="/pete-hero.png" alt="Pete holding a phone with his relationship map" />
+          <div className="cc-pete-caption"><span>MEET PETE</span><b>One remembered conversation can change his next move.</b></div>
+        </aside>
       </section>
 
       <section className="cc-problem">
