@@ -1,0 +1,25 @@
+@media (max-width: 759px) {
+  .pi-nav {
+    display: flex;
+    height: 66px;
+    justify-content: space-between;
+    padding: 0 18px;
+  }
+
+  .pi-nav-links {
+    display: none;
+  }
+
+  .pi-demo-link {
+    background: var(--pi-ink);
+    border-radius: 999px;
+    color: var(--pi-paper) !important;
+    font-size: 11px;
+    padding: 9px 12px;
+  }
+
+  .pi-demo-link b {
+    color: var(--pi-acid);
+    font-size: 15px;
+  }
+}

@@ -1,4 +1,5 @@
 import "./landing.css";
+import "./landing-nav.css";
 
 const moves = [
   ["01", "Capture the human", "Scan their profile, then save the useful bit before it disappears."],
