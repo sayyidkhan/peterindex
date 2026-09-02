@@ -1,9 +1,10 @@
 import "./landing.css";
 
-const valueCards = [
-  ["01", "Capture", "Bring in a LinkedIn profile, then save what made the meeting matter."],
-  ["02", "Connect", "Keep people, companies, conversations, and commitments in one map."],
-  ["03", "Act", "Find warm paths, open loops, and introductions worth making."],
+const steps = [
+  ["01", "Capture", "Scan a profile or add a quick note while the conversation is still fresh."],
+  ["02", "Connect", "Keep people, promises, companies, and shared context together."],
+  ["03", "Organise", "Join a room, meet the people there, and turn a moment into a real connection."],
+  ["04", "Discover", "Ask your network where a warm introduction or next opportunity could be."],
 ];
 
 export function LandingPage() {
@@ -25,41 +26,46 @@ export function LandingPage() {
         <div className="cc-hero-copy">
           <p className="cc-kicker"><span /> RELATIONSHIP INTELLIGENCE</p>
           <h1>Peter got laid off.<br /><em>His network did not.</em></h1>
-          <p className="cc-lede">PeterIndex is networking intelligence that helps you remember people, understand context, and discover opportunities.</p>
+          <p className="cc-lede">PeterIndex helps you remember people, keep the context, and uncover the next warm opportunity.</p>
           <div className="cc-hero-actions">
             <a className="cc-button cc-button-dark" href="/app">Help Peter find a path <b>→</b></a>
-            <a className="cc-text-link" href="#how-it-works">See the workflow <b>↓</b></a>
+            <a className="cc-text-link" href="#how-it-works">How it works <b>↓</b></a>
           </div>
-          <p className="cc-fine-print">Private by default. Built for career comebacks and people people.</p>
+          <p className="cc-fine-print">Private by default. Made for career comebacks and people people.</p>
         </div>
 
-        <aside className="cc-pete-visual" aria-label="Pete, rebuilding his network">
-          <img src="/pete-hero.png" alt="Pete holding a phone with his relationship map" />
+        <aside className="cc-pete-visual" aria-label="Pete rebuilding his network">
+          <img src="/pete-hero.png" alt="Pete holding a phone with his relationship map" width="1024" height="1536" fetchPriority="high" />
           <div className="cc-pete-caption"><span>MEET PETE</span><b>One remembered conversation can change his next move.</b></div>
         </aside>
       </section>
 
-      <section className="cc-problem">
-        <p className="cc-kicker">PETER&apos;S PROBLEM</p>
-        <div><h2>He remembered names.<br /><em>Not why they mattered.</em></h2><p>When work disappeared, Pete discovered his contacts were not a network. They were a box of business cards with anxiety.</p></div>
-      </section>
-
-      <section className="cc-value" id="how-it-works">
-        <div className="cc-section-head"><div><p className="cc-kicker">HOW IT WORKS</p><h2>From meeting<br />to <em>momentum.</em></h2></div><p>Three small actions. One clearer network.</p></div>
-        <div className="cc-value-grid">
-          {valueCards.map(([number, title, copy]) => <article key={number}>
-            <span className="cc-card-number">{number}</span><span className="cc-card-orbit" />
-            <h3>{title}</h3><p>{copy}</p><b>{title === "Capture" ? "LinkedIn profile + note" : title === "Connect" ? "Relationship graph" : "Explainable opportunity"}</b>
-          </article>)}
+      <section className="cc-workflow" id="how-it-works">
+        <div className="cc-section-intro">
+          <p className="cc-kicker">THE WORKFLOW</p>
+          <h2>Turn a meeting into<br /><em>momentum.</em></h2>
+          <p>Everything you need to reconnect with intent—not just collect contacts.</p>
+        </div>
+        <div className="cc-step-list">
+          {steps.map(([number, title, copy]) => (
+            <article className="cc-step" key={number}>
+              <span>{number}</span>
+              <div><h3>{title}</h3><p>{copy}</p></div>
+              <b aria-hidden="true">↗</b>
+            </article>
+          ))}
         </div>
       </section>
 
-      <section className="cc-demo-strip">
-        <div><p className="cc-kicker">YOUR FIRST FIVE MINUTES</p><h2>Import a person.<br />Add context.<br /><em>Find a path.</em></h2></div>
+      <section className="cc-story">
+        <div>
+          <p className="cc-kicker">PETER&apos;S FIRST FIVE MINUTES</p>
+          <h2>One person.<br />One useful note.<br /><em>One warm path.</em></h2>
+        </div>
         <ol>
-          <li><span>1</span><div><b>Start with one person</b><p>Import their LinkedIn profile into your map.</p></div></li>
-          <li><span>2</span><div><b>Capture what mattered</b><p>Save the conversation, promise, or next move.</p></div></li>
-          <li><span>3</span><div><b>Ask a useful question</b><p>See the people and evidence behind the answer.</p></div></li>
+          <li><span>1</span><div><b>Start with a person</b><p>Scan their profile or add them in seconds.</p></div></li>
+          <li><span>2</span><div><b>Save what mattered</b><p>Capture the conversation and the next move.</p></div></li>
+          <li><span>3</span><div><b>Ask for the path</b><p>See who can help, and why the introduction makes sense.</p></div></li>
         </ol>
       </section>
 
