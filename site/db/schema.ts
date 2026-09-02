@@ -40,3 +40,12 @@ export const opportunities = sqliteTable("opportunities", {
   status: text("status").notNull().default("new"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
+
+export const mcpApiKeys = sqliteTable("mcp_api_keys", {
+  id: text("id").primaryKey(),
+  ownerEmail: text("owner_email").notNull(),
+  tokenHash: text("token_hash").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  lastUsedAt: integer("last_used_at", { mode: "timestamp" }),
+  revokedAt: integer("revoked_at", { mode: "timestamp" }),
+});

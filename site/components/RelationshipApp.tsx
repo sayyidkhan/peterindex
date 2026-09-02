@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import "./relationship-app.css";
 import "./onboarding.css";
+import "./mcp-setup.css";
 
 type Contact = {
   id: string;
@@ -65,9 +66,10 @@ function answerFor(query: string) {
 
 type RelationshipAppProps = {
   logoutPath: string;
+  mcpEndpoint: string;
 };
 
-export function RelationshipApp({ logoutPath }: RelationshipAppProps) {
+export function RelationshipApp({ logoutPath, mcpEndpoint }: RelationshipAppProps) {
   const [contacts, setContacts] = useState(seedContacts);
   const [selectedId, setSelectedId] = useState("mei");
   const [query, setQuery] = useState(examples[0]);
@@ -89,6 +91,12 @@ export function RelationshipApp({ logoutPath }: RelationshipAppProps) {
   const [beaconJoined, setBeaconJoined] = useState(false);
   const [roomConnections, setRoomConnections] = useState<string[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mcpOpen, setMcpOpen] = useState(false);
+  const [mcpConfigured, setMcpConfigured] = useState(false);
+  const [mcpKey, setMcpKey] = useState<string | null>(null);
+  const [mcpLoading, setMcpLoading] = useState(false);
+  const [mcpError, setMcpError] = useState("");
+  const [mcpCopied, setMcpCopied] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
@@ -144,6 +152,55 @@ export function RelationshipApp({ logoutPath }: RelationshipAppProps) {
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [settingsOpen]);
+
+  async function openMcpSetup() {
+    setSettingsOpen(false);
+    setMcpOpen(true);
+    setMcpError("");
+    setMcpCopied(false);
+    setMcpLoading(true);
+    try {
+      const response = await fetch("/api/mcp-key");
+      const data = await response.json() as { configured?: boolean; error?: string };
+      if (!response.ok) throw new Error(data.error || "Unable to load MCP access.");
+      setMcpConfigured(Boolean(data.configured));
+    } catch (error) {
+      setMcpError(error instanceof Error ? error.message : "Unable to load MCP access.");
+    } finally {
+      setMcpLoading(false);
+    }
+  }
+
+  async function createMcpKey() {
+    setMcpError("");
+    setMcpCopied(false);
+    setMcpLoading(true);
+    try {
+      const response = await fetch("/api/mcp-key", { method: "POST" });
+      const data = await response.json() as { apiKey?: string; error?: string };
+      if (!response.ok || !data.apiKey) throw new Error(data.error || "Unable to create an MCP key.");
+      setMcpKey(data.apiKey);
+      setMcpConfigured(true);
+    } catch (error) {
+      setMcpError(error instanceof Error ? error.message : "Unable to create an MCP key.");
+    } finally {
+      setMcpLoading(false);
+    }
+  }
+
+  async function copyMcpConfig() {
+    const config = JSON.stringify({
+      mcpServers: {
+        peterindex: {
+          type: "http",
+          url: mcpEndpoint,
+          headers: { Authorization: "Bearer " + mcpKey },
+        },
+      },
+    }, null, 2);
+    await navigator.clipboard.writeText(config);
+    setMcpCopied(true);
+  }
 
   function captureScan() {
     const video = videoRef.current;
@@ -232,7 +289,7 @@ export function RelationshipApp({ logoutPath }: RelationshipAppProps) {
           <button className="rm-settings-trigger" type="button" onClick={() => setSettingsOpen((open) => !open)} aria-label="Open settings" aria-expanded={settingsOpen} aria-controls="settings-menu"><span aria-hidden="true">⚙</span></button>
           {settingsOpen && <div className="rm-settings-popover" id="settings-menu" role="menu" aria-label="Settings menu">
             <div className="rm-settings-heading"><b>PeterIndex</b><span>Account &amp; workspace</span></div>
-            <div className="rm-mcp-status"><span>MCP connections</span><small>Coming soon</small></div>
+            <button className="rm-mcp-status" type="button" role="menuitem" onClick={() => void openMcpSetup()}><span>MCP connections</span><small>{mcpConfigured ? "Active" : "Set up"}</small></button>
             <a className="rm-logout" href={logoutPath} role="menuitem">Log out <span aria-hidden="true">↗</span></a>
           </div>}
         </div>
@@ -287,6 +344,7 @@ export function RelationshipApp({ logoutPath }: RelationshipAppProps) {
       {cameraOpen && <div className="rm-modal-backdrop rm-camera-backdrop" role="presentation"><section className="rm-camera-modal" aria-label="Scan contact information"><button className="rm-close" onClick={() => { setCameraOpen(false); setCameraError(""); }} aria-label="Close">×</button><p className="rm-eyebrow">SCAN CONTACT</p><h2>Point at their card<br />or profile.</h2><div className="rm-camera-view">{cameraError ? <p>{cameraError}</p> : <video ref={videoRef} autoPlay muted playsInline />}<span className="rm-camera-frame" /></div><p className="rm-camera-note">Camera stays on your device. PeterIndex turns the scan into a demo contact card.</p><button className="rm-modal-submit" type="button" disabled={Boolean(cameraError)} onClick={captureScan}>Capture scan →</button></section></div>}
       {importOpen && <div className="rm-modal-backdrop" role="presentation"><form className="rm-modal" onSubmit={importProfile}><button type="button" className="rm-close" onClick={() => setImportOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">CONNECT + CAPTURE</p><h2>Connect a person</h2><p>Scan their card, then save the useful part of the conversation.</p>{scanPreview ? <div className="rm-scan-result"><img src={scanPreview} alt="Captured contact card" /><div><span>SCAN COMPLETE</span><b>Priya Nair</b><p>Startup Programs · Google for Startups</p><button type="button" onClick={() => { setCameraError(""); setCameraOpen(true); }}>Retake</button></div></div> : <button className="rm-camera-trigger" type="button" onClick={() => { setCameraError(""); setCameraOpen(true); }}><span>⌁</span> Scan with camera</button>}<label>LinkedIn profile URL <small>optional after scan</small><input required={!scanPreview} value={url} onChange={(event) => setUrl(event.target.value)} placeholder="linkedin.com/in/name" type="url" /></label><label>Session context<textarea value={sessionText} onChange={(event) => setSessionText(event.target.value)} placeholder="Met at... They care about... I can help with..." /></label><label className="rm-share-toggle"><input checked={shareRecap} onChange={(event) => setShareRecap(event.target.checked)} type="checkbox" /> Prepare a shared recap for them to confirm</label><button type="submit" className="rm-modal-submit">Save connection →</button><small>Camera capture is local. Contact extraction is a hackathon demo.</small></form></div>}
       {showDraft && <div className="rm-modal-backdrop" role="presentation"><div className="rm-modal rm-draft"><button className="rm-close" onClick={() => setShowDraft(false)} aria-label="Close">×</button><p className="rm-eyebrow">DRAFT INTRODUCTION</p><h2>A simple warm ask</h2><textarea readOnly value={"Hi Mei — great catching up at SFF. I saw that Daniel is building Stellr in the B2B workflow space. I’m exploring AI agents for operators and would love to learn from his journey. Would you be comfortable connecting us?"} /><button className="rm-modal-submit" onClick={() => { setShowDraft(false); alert("Draft copied to your next move list."); }}>Save to next moves →</button></div></div>}
+      {mcpOpen && <div className="rm-modal-backdrop" role="presentation"><section className="rm-modal rm-mcp-modal" aria-label="MCP setup"><button className="rm-close" onClick={() => setMcpOpen(false)} aria-label="Close">×</button><p className="rm-eyebrow">MCP ACCESS</p><h2>Connect PeterIndex</h2><p>Give your MCP client secure, read-only access to search people and retrieve relationship context.</p><div className="rm-mcp-endpoint"><span>SERVER URL</span><code>{mcpEndpoint}</code></div>{mcpKey ? <><div className="rm-mcp-key"><span>NEW CONNECTION KEY</span><code>{mcpKey}</code><small>Copy this now. It will not be shown again.</small></div><button className="rm-modal-submit" type="button" onClick={() => void copyMcpConfig()}>{mcpCopied ? "Configuration copied" : "Copy client configuration"}</button></> : <><div className="rm-mcp-tools"><b>Available tools</b><span>Search people</span><span>Get person context</span></div><button className="rm-modal-submit" type="button" disabled={mcpLoading} onClick={() => void createMcpKey()}>{mcpLoading ? "Preparing access…" : mcpConfigured ? "Rotate connection key" : "Create connection key"}</button></>}{mcpError && <p className="rm-mcp-error">{mcpError}</p>}<small className="rm-mcp-note">Rotating a key immediately disconnects clients using the previous key.</small></section></div>}
     </main>
   );
 }
