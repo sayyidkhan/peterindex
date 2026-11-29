@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker from "./worker.mjs";
+const env={ASSETS:{fetch:async r=>new Response(new URL(r.url).pathname)},DB:new Proxy({},{get(){throw new Error("Unauthenticated request touched database")}}),ACCESS_ISSUER:"https://sayyidkhan92.cloudflareaccess.com",ACCESS_AUD:"expected"};
+const req=(path,method="GET",headers={})=>worker.fetch(new Request("https://peterindex.sayyidkhan92.workers.dev"+path,{method,headers}),env);
+test("public pages render",async()=>{for(const p of ["/","/app","/stack"])assert.equal(await(await req(p)).text(),"/index.html")});
+test("private routes deny anonymous",async()=>{for(const p of ["/private","/private/api/workspace","/private/api/contacts","/private/api/conversations","/private/api/mcp-key"])assert.equal((await req(p)).status,401)});
+test("spoofed old identity headers do not grant access",async()=>assert.equal((await req("/private/api/workspace","GET",{"oai-authenticated-user-email":"fake@example.com","Cf-Access-Authenticated-User-Email":"fake@example.com","Cf-Access-Jwt-Assertion":"fake.token.signature"})).status,401));
+test("old public persistence routes disabled",async()=>{for(const p of ["/api/contacts","/api/conversations","/api/mcp-key"])assert.equal((await req(p,"POST")).status,404)});
+test("MCP denies missing credentials",async()=>assert.equal((await req("/api/mcp","POST")).status,401));
+test("health has no private data",async()=>assert.equal((await(await req("/api/health")).json()).privateStorage,"owner-auth-required"));

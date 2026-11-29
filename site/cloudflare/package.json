@@ -1,0 +1,24 @@
+{
+  "name": "peterindex-independent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare-assets": "node build-assets.mjs",
+    "build": "npm run prepare-assets && cf build",
+    "deploy": "cf deploy --prebuilt --mode production",
+    "test": "node --test worker.test.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "rc",
+    "cf": "1.0.0-rc.1",
+    "vite": "^8.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

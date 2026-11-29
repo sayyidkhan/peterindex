@@ -67,9 +67,10 @@ function answerFor(query: string) {
 type RelationshipAppProps = {
   logoutPath: string;
   mcpEndpoint: string;
+  demoOnly?: boolean;
 };
 
-export function RelationshipApp({ logoutPath, mcpEndpoint }: RelationshipAppProps) {
+export function RelationshipApp({ logoutPath, mcpEndpoint, demoOnly = false }: RelationshipAppProps) {
   const [contacts, setContacts] = useState(seedContacts);
   const [selectedId, setSelectedId] = useState("mei");
   const [query, setQuery] = useState(examples[0]);
@@ -154,6 +155,7 @@ export function RelationshipApp({ logoutPath, mcpEndpoint }: RelationshipAppProp
   }, [settingsOpen]);
 
   async function openMcpSetup() {
+    if (demoOnly) { window.location.assign("/private"); return; }
     setSettingsOpen(false);
     setMcpOpen(true);
     setMcpError("");
@@ -172,6 +174,7 @@ export function RelationshipApp({ logoutPath, mcpEndpoint }: RelationshipAppProp
   }
 
   async function createMcpKey() {
+    if (demoOnly) return;
     setMcpError("");
     setMcpCopied(false);
     setMcpLoading(true);
@@ -238,6 +241,7 @@ export function RelationshipApp({ logoutPath, mcpEndpoint }: RelationshipAppProp
     setSessionText("");
     setRecapReady(shareRecap);
     setTab("people");
+    if (demoOnly) return;
     try {
       await fetch("/api/contacts", {
         method: "POST",
@@ -269,6 +273,7 @@ export function RelationshipApp({ logoutPath, mcpEndpoint }: RelationshipAppProp
     );
     setNoteOpen(false);
     setNoteText("");
+    if (demoOnly) return;
     try {
       await fetch("/api/conversations", {
         method: "POST",
@@ -290,7 +295,7 @@ export function RelationshipApp({ logoutPath, mcpEndpoint }: RelationshipAppProp
           {settingsOpen && <div className="rm-settings-popover" id="settings-menu" role="menu" aria-label="Settings menu">
             <div className="rm-settings-heading"><b>PeterIndex</b><span>Account &amp; workspace</span></div>
             <button className="rm-mcp-status" type="button" role="menuitem" onClick={() => void openMcpSetup()}><span>MCP connections</span><small>{mcpConfigured ? "Active" : "Set up"}</small></button>
-            <a className="rm-logout" href={logoutPath} role="menuitem">Log out <span aria-hidden="true">↗</span></a>
+            <a className="rm-logout" href={logoutPath} role="menuitem">{demoOnly ? "Back to home" : "Log out"} <span aria-hidden="true">↗</span></a>
           </div>}
         </div>
       </header>
