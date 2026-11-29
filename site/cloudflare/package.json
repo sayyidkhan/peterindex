@@ -19,6 +19,6 @@
     "@cloudflare/vite-plugin": "rc",
     "cf": "1.0.0-rc.1",
     "vite": "^8.0.0",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.28.0"
   }
 }
